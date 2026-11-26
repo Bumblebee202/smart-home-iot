@@ -1,0 +1,14 @@
+.git/
+secrets/
+.env
+.env.*
+firebase-key.json
+*firebase-adminsdk*.json
+
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+
+data/
+*.log

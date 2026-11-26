@@ -1,0 +1,39 @@
+services:
+  broker:
+    image: eclipse-mosquitto:2
+    ports:
+      - "127.0.0.1:1883:1883"
+    volumes:
+      - ./mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+  edge:
+    build: .
+    depends_on:
+      - broker
+    environment:
+      DB_PATH: /workspace/data/telemetry.db
+      MQTT_HOST: broker
+    volumes:
+      - ./data:/workspace/data
+    command: ["python", "-m", "edge.main", "generate", "--count", "60"]
+  receiver:
+    build: .
+    profiles: ["live"]
+    depends_on:
+      - broker
+    environment:
+      DB_PATH: /workspace/data/telemetry.db
+      MQTT_HOST: broker
+    volumes:
+      - ./data:/workspace/data
+    command: ["python", "-m", "edge.main", "listen"]
+  dev:
+    build: .
+    profiles: ["dev"]
+    depends_on:
+      - broker
+    volumes:
+      - .:/workspace
+    environment:
+      DB_PATH: /workspace/data/telemetry.db
+      MQTT_HOST: broker
+    command: ["sleep", "infinity"]
